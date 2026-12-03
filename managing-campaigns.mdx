@@ -56,6 +56,7 @@ curl -sS -X POST 'https://api.getsoundlink.com/v1/campaigns/CAMPAIGN_ID/budget/i
 
 - `amount` is the total USD debit for the current cycle. With `mode: next_renewal` you may send `amount: 0` together with `targetDailyBudget` to set an absolute next-cycle daily budget.
 - The wallet is debited whenever the current cycle is increased. If the balance is too low, you get `402 insufficient_credit` with `details.available` and `details.required`.
+- `current_cycle` and `current_and_renewals` need at least **24 hours** left in the current cycle; otherwise you get `400 invalid_request`. `next_renewal` is always allowed, so use it near the end of a cycle.
 
 The response returns the wallet balance after the debit:
 
@@ -89,7 +90,7 @@ curl -sS -X POST 'https://api.getsoundlink.com/v1/campaigns/CAMPAIGN_ID/budget/d
 Rules (violations return `400 invalid_request`):
 
 - `targetDailyBudget` must be at least **$10/day** and **lower** than the current daily budget
-- More than **3 days** must remain in the current billing cycle
+- At least **24 hours** must remain in the current billing cycle
 - Modes: `current_cycle` or `current_and_renewals` (default) — `next_renewal` is **not** supported for decreases
 
 A success response returns `accepted: true`. The refund of unused budget is applied to your wallet **asynchronously** after acceptance — it may take a moment to appear in your balance.
@@ -132,6 +133,7 @@ Request rules:
 - `newAllocationPercent` values must sum to exactly **100**
 - At least one tier must have `isEnabled: true`
 - `acknowledgeLearningWarning` is optional. Omit it or send `false` to leave the warning unacknowledged. Only `true` acknowledges it.
+- With less than **72 hours** left in the current cycle, the request returns `400 invalid_request`, even when auto-renew is on.
 
 <Warning>
   Within 72 hours of the latest tier or country targeting update, `PATCH` returns `409 learning_edit_ack_required` when a tier that is active before the update has `learningStatus` `LEARNING` or `FAIL`. `details.tierIds` lists those tiers. Send the same body with `acknowledgeLearningWarning: true` to continue. `SUCCESS`, `null`, and updates outside that window do not need acknowledgement. A body that matches the current tiers is accepted and does not change them.
@@ -319,7 +321,7 @@ curl -sS -X POST 'https://api.getsoundlink.com/v1/campaigns/activity/batch' \
 
 | HTTP | Code                       | When                                                                |
 | ---- | -------------------------- | ------------------------------------------------------------------- |
-| 400  | `invalid_request`          | Non-wallet campaign, invalid body, decrease rule violated, or stop while `creating` or `renewing` |
+| 400  | `invalid_request`          | Non-wallet campaign, invalid body, decrease rule violated, budget change with less than 24 hours left in the cycle, tier change with less than 72 hours left in the cycle, or stop while `creating` or `renewing` |
 | 400  | `invalid_tier_status`      | Tier items invalid (missing tiers, sum ≠ 100, none enabled)          |
 | 402  | `insufficient_credit`      | Wallet balance too low for the budget increase                       |
 | 404  | `campaign_not_found`       | Unknown campaign or a campaign in another organization               |

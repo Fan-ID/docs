@@ -36,7 +36,7 @@ Soundlink blocks an increase when:
 
 - Campaign is not **active**
 - Campaign is not **wallet** payment mode
-- **Two or fewer days** remain in the current cycle
+- Less than **24 hours** remain in the current cycle (current-cycle modes; **next renewal only** is always allowed)
 - Increase would add **less than $1 per day** on average (`total amount ÷ remaining days` must be at least $1)
 - Wallet balance is **insufficient** for the debit (current-cycle modes)
 
@@ -58,7 +58,7 @@ There is no separate “next renewal only” lower mode in the app today.
 Soundlink blocks lowering when:
 
 - Campaign is not **active** / **wallet** payment mode
-- **Three or fewer days** remain in the current cycle
+- Less than **24 hours** remain in the current cycle
 - Target daily budget would be below the minimum allowed in the app (currently **$10/day**)
 
 ## After a successful change
