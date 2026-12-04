@@ -133,7 +133,7 @@ Request rules:
 - `newAllocationPercent` values must sum to exactly **100**
 - At least one tier must have `isEnabled: true`
 - `acknowledgeLearningWarning` is optional. Omit it or send `false` to leave the warning unacknowledged. Only `true` acknowledges it.
-- With less than **72 hours** left in the current cycle, the request returns `400 invalid_request`, even when auto-renew is on.
+- With less than **24 hours** left in the current cycle, the request returns `400 invalid_request`, even when auto-renew is on.
 
 <Warning>
   Within 72 hours of the latest tier or country targeting update, `PATCH` returns `409 learning_edit_ack_required` when a tier that is active before the update has `learningStatus` `LEARNING` or `FAIL`. `details.tierIds` lists those tiers. Send the same body with `acknowledgeLearningWarning: true` to continue. `SUCCESS`, `null`, and updates outside that window do not need acknowledgement. A body that matches the current tiers is accepted and does not change them.
@@ -321,7 +321,7 @@ curl -sS -X POST 'https://api.getsoundlink.com/v1/campaigns/activity/batch' \
 
 | HTTP | Code                       | When                                                                |
 | ---- | -------------------------- | ------------------------------------------------------------------- |
-| 400  | `invalid_request`          | Non-wallet campaign, invalid body, decrease rule violated, budget change with less than 24 hours left in the cycle, tier change with less than 72 hours left in the cycle, or stop while `creating` or `renewing` |
+| 400  | `invalid_request`          | Non-wallet campaign, invalid body, decrease rule violated, budget or tier change with less than 24 hours left in the cycle, or stop while `creating` or `renewing` |
 | 400  | `invalid_tier_status`      | Tier items invalid (missing tiers, sum ≠ 100, none enabled)          |
 | 402  | `insufficient_credit`      | Wallet balance too low for the budget increase                       |
 | 404  | `campaign_not_found`       | Unknown campaign or a campaign in another organization               |

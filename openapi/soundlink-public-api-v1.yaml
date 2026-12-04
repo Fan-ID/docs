@@ -1117,7 +1117,7 @@ paths:
         not require acknowledgement. A request that matches the current tier
         state is accepted without writing.
 
-        **Cycle end:** with less than 72 hours left in the current cycle, the
+        **Cycle end:** with less than 24 hours left in the current cycle, the
         request is rejected with `400 invalid_request`. This applies even when
         auto-renew is on.
 
@@ -1169,7 +1169,7 @@ paths:
                   value:
                     error:
                       code: invalid_request
-                      message: "Campaign will expire in less than 72 hours. Please contact support for confirmation."
+                      message: "Campaign 4f1c2b7e-0c1a-4d7e-9a51-2b8f0d6e3c11 has less than 24 hours left in this cycle"
                     meta:
                       requestId: 550e8400-e29b-41d4-a716-446655440000
                 invalid_tier_status:
