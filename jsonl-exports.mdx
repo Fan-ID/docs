@@ -20,9 +20,10 @@ Requires `metrics:read`.
 | -------------------------- | --------------------------------------------------------- |
 | Batch country breakdown    | `POST /v1/campaigns/metrics/breakdown/export/batch`       |
 | Country breakdown (one ID) | `GET /v1/campaigns/{campaignId}/metrics/breakdown/export` |
-| Track engagement           | `GET /v1/campaigns/{campaignId}/metrics/engagement/export` |
+| Batch track engagement     | `POST /v1/campaigns/metrics/engagement/export/batch`      |
+| Track engagement (one ID)  | `GET /v1/campaigns/{campaignId}/metrics/engagement/export` |
 
-Batch campaign breakdown takes up to **50** `campaignIds` in the body (one rate-limit unit). Each line has `campaign_id`. Unauthorized or unknown IDs are omitted. Use a client timeout of at least **120 seconds**.
+Batch campaign exports take up to **50** `campaignIds` in the body (one rate-limit unit). Each line has `campaign_id`. Unauthorized or unknown IDs are omitted. Use a client timeout of at least **120 seconds**.
 
 ### Soundlinks
 
@@ -63,6 +64,21 @@ curl -sS -X POST \
   }'
 ```
 
+Batch campaign engagement:
+
+```bash
+curl -sS -X POST \
+  'https://api.getsoundlink.com/v1/campaigns/metrics/engagement/export/batch' \
+  -H 'Authorization: Bearer sk_YOUR_PREFIX_YOUR_SECRET' \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/x-ndjson' \
+  -d '{
+    "campaignIds": ["CAMPAIGN_ID_1", "CAMPAIGN_ID_2"],
+    "startDate": "2026-08-01",
+    "endDate": "2026-08-31"
+  }'
+```
+
 Batch soundlink breakdown:
 
 ```bash
@@ -90,7 +106,7 @@ curl -sS \
 Optional params:
 
 - `startDate`, `endDate` — inclusive `YYYY-MM-DD` (query on GET exports; body on batch POST)
-- `engagementContext` — `catalog` or `playlist` (engagement export only)
+- `engagementContext` — `catalog` or `playlist` (per-id engagement GET only; the engagement batch returns both)
 - `groupBy: "country"` — batch retention body only (omit for the global rollup per soundlink)
 
 ## Date windows

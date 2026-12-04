@@ -121,6 +121,8 @@ curl -sS -X POST 'https://api.getsoundlink.com/v1/campaigns/metrics/breakdown/ex
 
 `GET /v1/campaigns/{campaignId}/metrics/engagement/export` (JSONL)
 
+`POST /v1/campaigns/metrics/engagement/export/batch` (JSONL, up to 50 IDs)
+
 Per-day, per-track rows (`campaign_engagement_daily` v1.0). Primary key:
 
 `(provider, account_id, report_date, campaign_id, engagement_context, country_code, engaged_spotify_track_id)`
@@ -136,14 +138,29 @@ Engagement rows also include `campaign_target_isrc` and `campaign_target_spotify
 - `catalog` — same-artist spillover and direct plays on track campaigns
 - `playlist` — per-track performance inside the promoted playlist
 
-Filter with `?engagementContext=catalog` or `playlist` when you only need one slice.
+Filter with `?engagementContext=catalog` or `playlist` on the per-id GET when you only need one slice. The batch route returns both contexts.
 
 Playlist engagement rows include `playlist_position` — the track's 1-based slot on the campaign playlist for that `report_date`. See [Playlist position](/playlist-position).
 
-| Use case                           | Endpoint               |
-| ---------------------------------- | ---------------------- |
-| Interactive sync, small windows    | Paginated `engagement` |
-| Full backfill, pipelines, BigQuery | `engagement/export`    |
+The batch route streams the same JSONL rows for up to **50** `campaignIds` (one rate-limit unit). Each line includes `campaign_id`. Unauthorized or unknown IDs are omitted. Use a client timeout of at least **120 seconds**.
+
+```bash
+curl -sS -X POST 'https://api.getsoundlink.com/v1/campaigns/metrics/engagement/export/batch' \
+  -H 'Authorization: Bearer sk_YOUR_PREFIX_YOUR_SECRET' \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/x-ndjson' \
+  -d '{
+    "campaignIds": ["CAMPAIGN_ID_1", "CAMPAIGN_ID_2"],
+    "startDate": "2026-08-01",
+    "endDate": "2026-08-31"
+  }'
+```
+
+| Use case                        | Endpoint                  |
+| ------------------------------- | ------------------------- |
+| Interactive sync, small windows | Paginated `engagement`    |
+| Full backfill, one campaign     | `engagement/export`       |
+| Full backfill, many campaigns   | `engagement/export/batch` |
 
 ## Retention (by cohort)
 
