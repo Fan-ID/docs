@@ -98,7 +98,9 @@ A success response returns `accepted: true`. The refund of unused budget is appl
 
 ## Update geographic tiers
 
-`GET /v1/campaigns/{campaignId}/tiers` (requires `campaigns:read`) returns the current allocation and each tier's `learningStatus` (`LEARNING`, `FAIL`, `SUCCESS`, or `null`):
+`GET /v1/campaigns/{campaignId}/tiers` (requires `campaigns:read`) returns the current allocation and each tier's `learningStatus` (`LEARNING`, `FAIL`, `SUCCESS`, or `null`).
+
+`POST /v1/campaigns/tiers/batch` returns the same allocation for up to **50** `campaignIds` (one rate-limit unit). Each item is `{ campaignId, lastUpdate, tiers }`. Wallet campaigns only (`generation: 3`). Unknown, unauthorized, and non-wallet IDs are omitted.
 
 ```json
 {
@@ -111,6 +113,15 @@ A success response returns `accepted: true`. The refund of unused budget is appl
   },
   "meta": { "requestId": "..." }
 }
+```
+
+```bash
+curl -sS -X POST 'https://api.getsoundlink.com/v1/campaigns/tiers/batch' \
+  -H 'Authorization: Bearer sk_YOUR_PREFIX_YOUR_SECRET' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "campaignIds": ["CAMPAIGN_ID_1", "CAMPAIGN_ID_2"]
+  }'
 ```
 
 `PATCH /v1/campaigns/{campaignId}/tiers` enables/disables tiers and reallocates budget shares:

@@ -1045,6 +1045,60 @@ paths:
         '429': { $ref: '#/components/responses/RateLimited' }
         '500': { $ref: '#/components/responses/InternalError' }
 
+  /v1/campaigns/tiers/batch:
+    post:
+      operationId: batchGetCampaignTiers
+      summary: Batch campaign tier allocation
+      description: |
+        Same tier allocation as `GET /v1/campaigns/{campaignId}/tiers`, for up
+        to 50 campaign IDs in one request (counts as one rate-limit unit).
+
+        **Wallet campaigns only** (`generation: 3`). Unknown, unauthorized, and
+        non-wallet IDs are omitted from `data.items` (not errors).
+
+        Requires the `campaigns:read` scope. Accepts API key or OAuth Bearer.
+      tags: [Campaigns]
+      x-required-scope: campaigns:read
+      security:
+        - apiKeyBearerAuth: []
+        - oauthBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignTiersBatchRequest'
+            example:
+              campaignIds:
+                - f1e28d31-c358-4284-9bef-00a2334625fd
+                - a2b39e42-d469-5395-ac0f-11b3445736fe
+      responses:
+        '200':
+          description: Tier allocation per wallet campaign
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignTiersBatchResponse'
+              example:
+                data:
+                  items:
+                    - campaignId: f1e28d31-c358-4284-9bef-00a2334625fd
+                      lastUpdate: "2026-01-01T00:00:00Z"
+                      tiers:
+                        - tierId: 1
+                          tierName: US
+                          isEnabled: true
+                          allocationPercent: 60
+                          learningStatus: LEARNING
+                meta:
+                  requestId: 550e8400-e29b-41d4-a716-446655440000
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
   /v1/campaigns/{campaignId}/tiers:
     get:
       operationId: getCampaignTiers
@@ -1945,6 +1999,67 @@ paths:
                     totalPages: 3
                 meta:
                   requestId: 550e8400-e29b-41d4-a716-446655440000
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /v1/campaigns/metrics/engagement/export/batch:
+    post:
+      operationId: batchExportCampaignMetricsEngagement
+      summary: Batch campaign engagement export (JSONL)
+      description: |
+        Same engagement JSONL rows as
+        `GET /v1/campaigns/{campaignId}/metrics/engagement/export`, for up to
+        **50** campaign IDs in one request (counts as one rate-limit unit).
+
+        Each line is a `campaign_engagement_daily` v1.0 row and includes
+        `campaign_id`. Unauthorized or unknown IDs are omitted (no error) —
+        same idea as `POST /v1/campaigns/metrics/overview/batch`.
+
+        **Date range:** if you omit both dates, defaults to the last **90 days**
+        ending today. Responses are capped at **90 days**.
+
+        Requires the `metrics:read` scope. Accepts API key or OAuth Bearer.
+        Use a client timeout of at least 120 seconds.
+      tags: [Metrics]
+      security:
+        - apiKeyBearerAuth: []
+        - oauthBearer: []
+      x-required-scope: metrics:read
+      x-recommended-timeout-seconds: 120
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignMetricsBatchExportRequest'
+            example:
+              campaignIds:
+                - 8ccd7b88-2591-4b94-848f-f142f5c6bba1
+                - f1e28d31-c358-4284-9bef-00a2334625fd
+              startDate: '2026-04-01'
+              endDate: '2026-04-30'
+      responses:
+        '200':
+          description: |
+            JSONL stream. Each line is a `campaign_engagement_daily` v1.0 row.
+            Suggested filename:
+            `engagement_batch_{startDate}_{endDate}.jsonl`
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            X-Row-Count:
+              schema:
+                type: integer
+              description: Total lines in the response.
+          content:
+            application/x-ndjson:
+              schema:
+                $ref: '#/components/schemas/EngagementRow'
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -4123,6 +4238,47 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/CampaignTiersData'
+        meta:
+          $ref: '#/components/schemas/Meta'
+
+    CampaignTiersBatchRequest:
+      type: object
+      required: [campaignIds]
+      properties:
+        campaignIds:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: string
+            format: uuid
+          description: |
+            Campaign IDs to fetch. Duplicates are ignored. Max 50.
+            Unknown, unauthorized, and non-wallet IDs are omitted from the
+            response.
+
+    CampaignTiersBatchItem:
+      allOf:
+        - type: object
+          required: [campaignId]
+          properties:
+            campaignId:
+              type: string
+              format: uuid
+        - $ref: '#/components/schemas/CampaignTiersData'
+
+    CampaignTiersBatchResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/CampaignTiersBatchItem'
         meta:
           $ref: '#/components/schemas/Meta'
 

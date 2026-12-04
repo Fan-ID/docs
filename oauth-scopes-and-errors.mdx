@@ -219,6 +219,7 @@ Adds the `email` claim to the `userinfo` response. Unlocks no endpoint of its ow
 | `GET /v1/campaigns` | Paginated, `createdAt desc` by default. |
 | `GET /v1/campaigns/{campaignId}` | Adds `strategyType` and `nextRenewalAt`. `404` when not owned. |
 | `GET /v1/campaigns/{campaignId}/tiers` | Allocation and `learningStatus` (`LEARNING`, `FAIL`, `SUCCESS`, or `null`). |
+| `POST /v1/campaigns/tiers/batch` | Same allocation for up to 50 campaign IDs (one rate-limit unit). Wallet campaigns only. Unknown, unauthorized, and non-wallet IDs are omitted. |
 | `GET /v1/campaigns/{campaignId}/activity` | Creative adds, pause/resume, budget, tiers, and other events. See [Activity](/managing-campaigns#activity). |
 | `POST /v1/campaigns/activity/batch` | Same page for up to 50 campaign IDs (one rate-limit unit). |
 
@@ -270,6 +271,7 @@ Wallet-funded campaigns only. Same endpoints and rules as the API key scope of t
 | `POST /v1/campaigns/metrics/breakdown/export/batch` | JSONL bulk breakdown for up to 50 campaign IDs (one rate-limit unit). |
 | `GET /v1/campaigns/{campaignId}/metrics/breakdown/export` | JSONL bulk for breakdown. |
 | `GET /v1/campaigns/{campaignId}/metrics/engagement` | Per-day × track (`campaign_engagement_daily`). |
+| `POST /v1/campaigns/metrics/engagement/export/batch` | JSONL bulk engagement for up to 50 campaign IDs (one rate-limit unit). |
 | `GET /v1/campaigns/{campaignId}/metrics/engagement/export` | JSONL bulk for engagement. |
 | `GET /v1/campaigns/{campaignId}/metrics/retention` | Daily cohort retention (`soundlink_cohort_retention_daily` v1.1). `groupBy=country` splits by acquisition country; includes `streams_on_day_N`. |
 | `GET /v1/campaigns/{campaignId}/metrics/retention-weekly` | Weekly cohort retention. One item per cohort week. `groupBy=country` splits by acquisition country. |
