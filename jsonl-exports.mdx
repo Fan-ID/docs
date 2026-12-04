@@ -23,7 +23,7 @@ Requires `metrics:read`.
 | Batch track engagement     | `POST /v1/campaigns/metrics/engagement/export/batch`      |
 | Track engagement (one ID)  | `GET /v1/campaigns/{campaignId}/metrics/engagement/export` |
 
-Batch campaign exports take up to **50** `campaignIds` in the body (one rate-limit unit). Each line has `campaign_id`. Unauthorized or unknown IDs are omitted. Use a client timeout of at least **120 seconds**. The engagement batch returns both `catalog` and `playlist` rows. Filter with `engagementContext` on the per-id GET.
+Batch campaign exports take up to **50** `campaignIds` in the body (one rate-limit unit). Each line has `campaign_id`. Unauthorized or unknown IDs are omitted. Use a client timeout of at least **120 seconds**.
 
 ### Soundlinks
 
