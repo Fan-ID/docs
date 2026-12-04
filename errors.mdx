@@ -44,7 +44,7 @@ Returned by campaign creation and management routes (`campaigns:write`). See [Cr
 
 | HTTP | Code                             | When                                                              |
 | ---- | -------------------------------- | ------------------------------------------------------------------ |
-| 400  | `invalid_request`                | Missing/malformed body field, missing `Idempotency-Key`, non-wallet campaign, or a decrease rule violated |
+| 400  | `invalid_request`                | Missing/malformed body field, missing `Idempotency-Key`, non-wallet campaign, a decrease rule violated, or a budget or tier change with less than 24 hours left in the cycle |
 | 400  | `invalid_tier_status`            | Tier update items invalid (missing tiers, sum ≠ 100, none enabled) |
 | 402  | `insufficient_credit`            | Wallet balance too low — `details.available` / `details.required`  |
 | 403  | `wallet_not_enabled`             | Organization not enabled for wallet billing                        |
