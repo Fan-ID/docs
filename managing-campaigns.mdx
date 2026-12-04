@@ -55,6 +55,7 @@ curl -sS -X POST 'https://api.getsoundlink.com/v1/campaigns/CAMPAIGN_ID/budget/i
 | `current_and_renewals` (default) | Both: raises the current cycle **and** keeps the higher daily budget on future renewals               |
 
 - `amount` is the total USD debit for the current cycle. With `mode: next_renewal` you may send `amount: 0` together with `targetDailyBudget` to set an absolute next-cycle daily budget.
+- With `mode: next_renewal` and no `targetDailyBudget`, `amount` is spread over the campaign's cycle length and added to the next cycle's daily budget. For example, `amount: 70` on a 7-day campaign adds $10/day. It must come to at least $1/day. Send `targetDailyBudget` when you need an exact daily budget.
 - The wallet is debited whenever the current cycle is increased. If the balance is too low, you get `402 insufficient_credit` with `details.available` and `details.required`.
 - `current_cycle` and `current_and_renewals` need at least **24 hours** left in the current cycle; otherwise you get `400 invalid_request`. `next_renewal` is always allowed, so use it near the end of a cycle.
 

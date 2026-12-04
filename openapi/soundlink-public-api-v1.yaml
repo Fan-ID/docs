@@ -4579,7 +4579,10 @@ components:
           description: |
             Wallet debit / top-up amount in USD. Must be positive, except
             `mode: next_renewal` with `targetDailyBudget` where `amount` may
-            be `0`.
+            be `0`. For `mode: next_renewal` without `targetDailyBudget`, the
+            amount is spread over the next cycle (`campaignDuration` days) and
+            added to the next-cycle daily budget; it must be at least
+            $1/day.
         mode:
           $ref: '#/components/schemas/BudgetIncreaseMode'
         targetDailyBudget:
