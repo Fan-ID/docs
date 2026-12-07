@@ -333,7 +333,7 @@ Date params use inclusive `YYYY-MM-DD`. Export windows are capped at **90 days**
 
 `creativesBatch` posts up to **50** campaign IDs and returns the same lifetime groups per authorized campaign. Omit unauthorized IDs. Do not send dates. Requires the org batch feature (`404` when disabled).
 
-`creativeDaily` is one row per day and Meta ad creative: `spend_media`, `impressions`, `followers`, and `cpf`. `cpf` is null when followers is zero. `pageSize` defaults to 50 and maxes at **500**. Omit both dates for every day that has rows. See [Creative daily](/understanding-metrics#creative-daily).
+`creativeDaily` is one row per day and Meta ad creative: `spend_media`, `spend_total`, `fees`, `impressions`, `followers`, and `cpf`. `cpf` is null when followers is zero. `spend_total` and `fees` are null when the campaign fee is unknown. `pageSize` defaults to 50 and maxes at **500**. Omit both dates for every day that has rows. See [Creative daily](/understanding-metrics#creative-daily).
 
 ## Types
 

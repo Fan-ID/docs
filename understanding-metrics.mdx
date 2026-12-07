@@ -66,7 +66,7 @@ See the [API Reference](/api-reference) for the response shape.
 
 `GET /v1/campaigns/{campaignId}/metrics/creative-daily` (paginated)
 
-One row per day and current Meta ad creative: `spend_media`, `impressions`, `followers`, and `cpf`. `spend_media` excludes fees. `cpf` is `spend_media / followers` for that row, and null when followers is zero. Across days, divide summed spend by summed followers.
+One row per day and current Meta ad creative: spend (`spend_media`, `spend_total`, `fees`), `impressions`, `followers`, and `cpf`. `spend_media` excludes fees, and `spend_total` includes them. `spend_total` and `fees` are null when the campaign fee is unknown. `cpf` is `spend_media / followers` for that row, and null when followers is zero. Across days, divide summed spend by summed followers.
 
 Separate from [Creatives](#creatives), which is a lifetime snapshot grouped by background video and rejects dates. Each ad is counted once, from its latest smartlink row.
 
