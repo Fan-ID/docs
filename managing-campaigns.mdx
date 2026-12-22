@@ -1,9 +1,9 @@
 ---
 title: Managing campaigns
-description: Increase or decrease budget, update geographic tiers, toggle auto-renew, and stop wallet campaigns via the API.
+description: Increase or decrease budget, add creatives, update geographic tiers, toggle auto-renew, and stop wallet campaigns via the API.
 ---
 
-Once a campaign is running, the API lets you adjust its daily budget, reallocate geographic tiers, toggle auto-renew, and stop delivery. All management endpoints require the `campaigns:write` scope and work on **wallet-funded campaigns only**.
+Once a campaign is running, the API lets you adjust its daily budget, add creatives, reallocate geographic tiers, toggle auto-renew, and stop delivery. All management endpoints require the `campaigns:write` scope and work on **wallet-funded campaigns only**.
 
 ## Which campaigns can you manage?
 
@@ -13,7 +13,7 @@ Campaign list and detail responses include a `generation` field:
 | ---------- | ------- | ------------------- |
 | `1` | Stripe / one-time / subscription / legacy | No |
 | `2` | Soundlink managed | No |
-| `3` | Wallet-funded | Yes — budget, tiers, auto-renew, stop |
+| `3` | Wallet-funded | Yes — budget, creatives, tiers, auto-renew, stop |
 
 Calling a management endpoint on a non-generation-`3` campaign returns `400 invalid_request` (for example, "Stopping is only supported for wallet campaigns.").
 
@@ -24,12 +24,12 @@ curl -sS 'https://api.getsoundlink.com/v1/campaigns/CAMPAIGN_ID' \
 ```
 
 <Note>
-  TypeScript: `soundlink.campaigns.increaseBudget` / `decreaseBudget` / `tiers` / `stop` —
+  TypeScript: `soundlink.campaigns.increaseBudget` / `decreaseBudget` / `addCreatives` / `tiers` / `stop` —
   see [TypeScript SDK](/typescript-sdk#create-and-manage-wallet-campaigns).
 </Note>
 
 <Note>
-  Stop, budget, and auto-renew endpoints require the same [`Idempotency-Key`
+  Stop, budget, add creatives, and auto-renew endpoints require the same [`Idempotency-Key`
   header](/creating-campaigns#idempotency) as campaign creation: unique string up to 255
   characters, honored for 24 hours, same key + same body replays the original response.
 </Note>
@@ -95,6 +95,49 @@ Rules (violations return `400 invalid_request`):
 - Modes: `current_cycle` or `current_and_renewals` (default) — `next_renewal` is **not** supported for decreases
 
 A success response returns `accepted: true`. The refund of unused budget is applied to your wallet **asynchronously** after acceptance — it may take a moment to appear in your balance.
+
+## Add creatives
+
+`POST /v1/campaigns/{campaignId}/creatives`
+
+Adds 1 to 5 videos from your library to a live campaign. Import each video first and use the `videoId` from [Importing videos](/importing-videos).
+
+```bash
+curl -sS -X POST 'https://api.getsoundlink.com/v1/campaigns/CAMPAIGN_ID/creatives' \
+  -H 'Authorization: Bearer sk_YOUR_PREFIX_YOUR_SECRET' \
+  -H 'Idempotency-Key: creatives-2026-07-21-01' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "selectedCreatives": [
+      {
+        "videoId": "3f2b9c1e-7a4d-4e8b-9c55-1d2e3f4a5b6c",
+        "useEmbeddedVideoAudio": false,
+        "caption": "New drop out now"
+      }
+    ]
+  }'
+```
+
+The campaign must be `active`, have live Meta ads, and target a Spotify track. Playlist campaigns and playlist test campaigns return `400 invalid_request`. Each `videoId` must belong to your organization.
+
+`caption` is optional and can be up to 2048 characters. `useEmbeddedVideoAudio` defaults to `true` and keeps the video's own audio. Send `false` to mix in the campaign track preview.
+
+A successful request returns `202`:
+
+```json
+{
+  "data": {
+    "campaignId": "campaign-uuid",
+    "status": "adding_creatives",
+    "videoCount": 1
+  },
+  "meta": { "requestId": "..." }
+}
+```
+
+Rendering is asynchronous. `CAMPAIGN_AD_CREATIVES_ADDED` appears in [activity](#activity), and the new creatives appear in [creative metrics](/understanding-metrics#creatives).
+
+A video already on the campaign is accepted. While an addition is still rendering, another request returns `409 creatives_addition_in_progress`. That response is not stored under the `Idempotency-Key`. Retry with the same key after rendering finishes.
 
 ## Update geographic tiers
 
@@ -304,7 +347,7 @@ Stopped campaigns cannot be restarted via the API — create a new campaign inst
 
 `POST /v1/campaigns/activity/batch`
 
-Requires `campaigns:read`. Returns a page of creative adds, creative pause/resume (user request or Meta sync), budget changes, tier updates, country updates, playlist redirect heals, and auto-renew changes. Each item has `event_type`, `timestamp`, and `summary`.
+Requires `campaigns:read`. Returns a page of creative adds, creative or ad pause/resume (user request or Meta sync), budget changes, tier updates, country updates, playlist redirect heals, and auto-renew changes. Each item has `event_type`, `timestamp`, and `summary`.
 
 Replacing a creative shows up as a pause of the old creative plus `CAMPAIGN_AD_CREATIVES_ADDED` for the new one. The list does not include campaign creation. Fee amounts, Stripe ids, and internal file URIs are left out. Apply any waiting rule, such as 72 hours after a change, on your side. This endpoint does not block the next change.
 
@@ -333,11 +376,12 @@ curl -sS -X POST 'https://api.getsoundlink.com/v1/campaigns/activity/batch' \
 
 | HTTP | Code                       | When                                                                |
 | ---- | -------------------------- | ------------------------------------------------------------------- |
-| 400  | `invalid_request`          | Non-wallet campaign, invalid body, decrease rule violated, budget or tier change with less than 24 hours left in the cycle, or stop while `creating` or `renewing` |
+| 400  | `invalid_request`          | Non-wallet campaign, invalid body, decrease rule violated, budget or tier change with less than 24 hours left in the cycle, stop while `creating` or `renewing`, or creatives added to a campaign that is not an active track campaign with live ads |
 | 400  | `invalid_tier_status`      | Tier items invalid (missing tiers, sum ≠ 100, none enabled)          |
 | 402  | `insufficient_credit`      | Wallet balance too low for the budget increase                       |
 | 404  | `campaign_not_found`       | Unknown campaign or a campaign in another organization               |
 | 409  | `learning_edit_ack_required` | An active tier is `LEARNING` or `FAIL` within 72 hours, and the warning was not acknowledged |
+| 409  | `creatives_addition_in_progress` | Creatives are already being added to this campaign |
 | 409  | `idempotency_key_conflict` | `Idempotency-Key` reused with a different body, or still processing  |
 
 See [Errors](/errors) for the full list.
