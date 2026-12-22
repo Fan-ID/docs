@@ -269,7 +269,7 @@ Requires `campaigns:read`.
 
 ### Campaigns (write)
 
-Requires `campaigns:write`. Pass `{ idempotencyKey }` on create, stop, and budget methods. Wallet campaigns only (`generation: 3`) for budget / tiers / stop.
+Requires `campaigns:write`. Pass `{ idempotencyKey }` on create, stop, budget, and add-creatives methods. Wallet campaigns only (`generation: 3`) for budget / creatives / tiers / stop.
 
 | Method | REST endpoint | Returns |
 | ------ | ------------- | ------- |
@@ -277,6 +277,7 @@ Requires `campaigns:write`. Pass `{ idempotencyKey }` on create, stop, and budge
 | `soundlink.campaigns.stop(id, { idempotencyKey })` | `POST .../stop` | `ApiResponse<CampaignStopData>` |
 | `soundlink.campaigns.increaseBudget(id, body, { idempotencyKey })` | `POST .../budget/increase` | `ApiResponse<IncreaseCampaignBudgetData>` |
 | `soundlink.campaigns.decreaseBudget(id, body, { idempotencyKey })` | `POST .../budget/decrease` | `ApiResponse<DecreaseCampaignBudgetData>` |
+| `soundlink.campaigns.addCreatives(id, body, { idempotencyKey })` | `POST .../creatives` | `ApiResponse<AddCampaignCreativesData>` |
 | `soundlink.campaigns.tiers.get(id)` | `GET .../tiers` | `ApiResponse<CampaignTiersData>` |
 | `soundlink.campaigns.tiers.batch({ campaignIds })` | `POST /v1/campaigns/tiers/batch` | `ApiResponse<CampaignTiersBatch>` |
 | `soundlink.campaigns.tiers.update(id, body)` | `PATCH .../tiers` | `ApiResponse<CampaignTiersData>` |

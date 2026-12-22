@@ -188,6 +188,7 @@
               "PUT /v1/campaigns/{campaignId}/auto-renew",
               "POST /v1/campaigns/{campaignId}/budget/increase",
               "POST /v1/campaigns/{campaignId}/budget/decrease",
+              "POST /v1/campaigns/{campaignId}/creatives",
               "GET /v1/campaigns/{campaignId}/tiers",
               "POST /v1/campaigns/tiers/batch",
               "PATCH /v1/campaigns/{campaignId}/tiers",
