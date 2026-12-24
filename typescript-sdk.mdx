@@ -260,6 +260,7 @@ Requires `campaigns:read`.
 | `soundlink.campaigns.activity(id, params?)` | `GET .../activity` | `ApiResponse<CampaignActivityData>` |
 | `soundlink.campaigns.activityBatch(body)` | `POST /v1/campaigns/activity/batch` | `ApiResponse<CampaignActivityBatch>` |
 | `soundlink.campaigns.listAll(params?)` | Paginated `list`         | `AsyncGenerator<CampaignSummary>` |
+| `soundlink.campaigns.listeningInsights()` | `GET /v1/campaigns/{campaignId}/listening-insights/{insight}` | See the API reference. |
 
 `list` params: `page`, `pageSize` (max **100**), `sortBy` (`createdAt` \| `status`), `sortOrder` (`asc` \| `desc`).
 
@@ -281,6 +282,7 @@ Requires `campaigns:write`. Pass `{ idempotencyKey }` on create, stop, budget, a
 | `soundlink.campaigns.tiers.get(id)` | `GET .../tiers` | `ApiResponse<CampaignTiersData>` |
 | `soundlink.campaigns.tiers.batch({ campaignIds })` | `POST /v1/campaigns/tiers/batch` | `ApiResponse<CampaignTiersBatch>` |
 | `soundlink.campaigns.tiers.update(id, body)` | `PATCH .../tiers` | `ApiResponse<CampaignTiersData>` |
+| `soundlink.campaigns.updateAutoRenew()` | `PUT /v1/campaigns/{campaignId}/auto-renew` | See the API reference. |
 
 ### Soundlinks
 
@@ -299,6 +301,12 @@ Requires `soundlinks:read`. Self-serve soundlinks only (not campaign-linked). Br
 | `soundlink.soundlinks.engagement.list(id, params?)` | `GET .../metrics/engagement` | `ApiResponse<SoundlinkEngagementListData>` |
 | `soundlink.soundlinks.engagement.export(id, params?)` | `GET .../metrics/engagement/export` | `ApiResponse<JsonlStream<SoundlinkEngagementRow>>` |
 | `soundlink.soundlinks.engagement.export.collect(id, params?)` | Same export route | `ApiResponse<ExportCollection<SoundlinkEngagementRow>>` |
+| `soundlink.soundlinks.breakdown.exportBatch()` | `POST /v1/soundlinks/metrics/breakdown/export/batch` | See the API reference. |
+| `soundlink.soundlinks.listeningInsights()` | `GET /v1/soundlinks/{soundlinkId}/listening-insights/{insight}` | See the API reference. |
+| `soundlink.soundlinks.retention()` | `GET /v1/soundlinks/{soundlinkId}/metrics/retention` | See the API reference. |
+| `soundlink.soundlinks.retentionExportBatch()` | `POST /v1/soundlinks/metrics/retention/export/batch` | See the API reference. |
+| `soundlink.soundlinks.retentionWeekly()` | `GET /v1/soundlinks/{soundlinkId}/metrics/retention-weekly` | See the API reference. |
+| `soundlink.soundlinks.sendTestEvent()` | `POST /v1/soundlinks/{soundlinkId}/test-events` | See the API reference. |
 
 `list` params: `page`, `pageSize` (max **100**), `sortBy` (`createdAt`), `sortOrder` (`asc` \| `desc`).
 Breakdown and engagement list `pageSize` max is **500**. Export windows are capped at **90 days** per request.
@@ -325,6 +333,8 @@ Requires `metrics:read`.
 | `soundlink.metrics.engagement.export.collect(id, params?)` | Same export route                   | `ApiResponse<ExportCollection<EngagementRow>>` |
 | `soundlink.metrics.engagement.exportBatch(body)`           | `POST .../engagement/export/batch`  | `ApiResponse<JsonlStream<EngagementRow>>`      |
 | `soundlink.metrics.engagement.exportBatch.collect(body)`   | Same batch route                    | `ApiResponse<ExportCollection<EngagementRow>>` |
+| `soundlink.metrics.retention()` | `GET /v1/campaigns/{campaignId}/metrics/retention` | See the API reference. |
+| `soundlink.metrics.retentionWeekly()` | `GET /v1/campaigns/{campaignId}/metrics/retention-weekly` | See the API reference. |
 
 Date params use inclusive `YYYY-MM-DD`. Export windows are capped at **90 days** per request. Breakdown list `pageSize` max is **500**. Paginated campaign engagement (`GET .../metrics/engagement`) is not in the SDK — use the HTTP path in [Campaign metrics](/understanding-metrics).
 
@@ -335,6 +345,22 @@ Date params use inclusive `YYYY-MM-DD`. Export windows are capped at **90 days**
 `creativesBatch` posts up to **50** campaign IDs and returns the same lifetime groups per authorized campaign. Omit unauthorized IDs. Do not send dates. Requires the org batch feature (`404` when disabled).
 
 `creativeDaily` is one row per day and Meta ad creative: `spend_media`, `spend_total`, `fees`, `impressions`, `followers`, and `cpf`. `cpf` is null when followers is zero. `spend_total` and `fees` are null when the campaign fee is unknown. `pageSize` defaults to 50 and maxes at **500**. Omit both dates for every day that has rows. See [Creative daily](/understanding-metrics#creative-daily).
+
+### Pixels
+
+| Method | REST endpoint | Returns |
+| --- | --- | --- |
+| `soundlink.pixels.delete()` | `DELETE /v1/pixels/{pixelId}` | See the API reference. |
+| `soundlink.pixels.list()` | `GET /v1/pixels` | See the API reference. |
+| `soundlink.pixels.sendTestEvent()` | `POST /v1/pixels/{pixelId}/test-events` | See the API reference. |
+| `soundlink.pixels.update()` | `PUT /v1/pixels/{pixelId}` | See the API reference. |
+
+### Wallet
+
+| Method | REST endpoint | Returns |
+| --- | --- | --- |
+| `soundlink.wallet.get()` | `GET /v1/wallet` | See the API reference. |
+| `soundlink.wallet.transactions()` | `GET /v1/wallet/transactions` | See the API reference. |
 
 ## Types
 
