@@ -282,6 +282,17 @@ Requires `campaigns:write`. Pass `{ idempotencyKey }` on create, stop, budget, a
 | `soundlink.campaigns.tiers.batch({ campaignIds })` | `POST /v1/campaigns/tiers/batch` | `ApiResponse<CampaignTiersBatch>` |
 | `soundlink.campaigns.tiers.update(id, body)` | `PATCH .../tiers` | `ApiResponse<CampaignTiersData>` |
 
+### Videos
+
+Requires `videos:write`.
+
+| Method | REST endpoint | Returns |
+| ------ | ------------- | ------- |
+| `soundlink.videos.import(body)` | `POST /v1/videos/import` | `ApiResponse<VideoImportStartData>` |
+| `soundlink.videos.importStatus(sessionId)` | `GET /v1/videos/import/{sessionId}` | `ApiResponse<VideoImportStatusData>` |
+
+`import` takes either `url` or `videos` (1 to 5 items with `url`). Poll `importStatus` with the returned `sessionId` until `status` is `ready`, `partial`, or `failed`. `import` does not take an `idempotencyKey` and is not retried automatically. On `429 rate_limit_exceeded`, wait `error.retryAfter` seconds before trying again. See [Importing videos](/importing-videos).
+
 ### Soundlinks
 
 Requires `soundlinks:read`. Self-serve soundlinks only (not campaign-linked). Breakdown and engagement helpers require **`soundlink` 2.2.0+**.
@@ -321,12 +332,13 @@ Requires `metrics:read`.
 | `soundlink.metrics.breakdown.export.collect(id, params?)`  | Same export route                   | `ApiResponse<ExportCollection<BreakdownRow>>`  |
 | `soundlink.metrics.breakdown.exportBatch(body)`            | `POST .../breakdown/export/batch`   | `ApiResponse<JsonlStream<BreakdownRow>>`       |
 | `soundlink.metrics.breakdown.exportBatch.collect(body)`    | Same batch route                    | `ApiResponse<ExportCollection<BreakdownRow>>`  |
+| `soundlink.metrics.engagement.list(id, params?)`           | `GET .../metrics/engagement`        | `ApiResponse<EngagementListData>`              |
 | `soundlink.metrics.engagement.export(id, params?)`         | `GET .../metrics/engagement/export` | `ApiResponse<JsonlStream<EngagementRow>>`      |
 | `soundlink.metrics.engagement.export.collect(id, params?)` | Same export route                   | `ApiResponse<ExportCollection<EngagementRow>>` |
 | `soundlink.metrics.engagement.exportBatch(body)`           | `POST .../engagement/export/batch`  | `ApiResponse<JsonlStream<EngagementRow>>`      |
 | `soundlink.metrics.engagement.exportBatch.collect(body)`   | Same batch route                    | `ApiResponse<ExportCollection<EngagementRow>>` |
 
-Date params use inclusive `YYYY-MM-DD`. Export windows are capped at **90 days** per request. Breakdown list `pageSize` max is **500**. Paginated campaign engagement (`GET .../metrics/engagement`) is not in the SDK — use the HTTP path in [Campaign metrics](/understanding-metrics).
+Date params use inclusive `YYYY-MM-DD`. Export windows are capped at **90 days** per request. Breakdown and engagement list `pageSize` max is **500**. See [Campaign metrics](/understanding-metrics).
 
 `creatives` is a lifetime snapshot grouped by background video. Each child has the audio cut as `timestamp_start_ms` and `timestamp_end_ms` (both null when the cut is not a ready sound), plus optional `delivery_state` (`disapproved` or `null`) and `delivery_reason` (Meta's policy name when `delivery_state` is `disapproved`, otherwise `null`; requires `soundlink` 2.16.0 or later). Prefer `== null` until every environment returns these fields. It rejects dates. See [Creatives](/understanding-metrics#creatives).
 
@@ -354,6 +366,9 @@ import type {
   CreateCampaignRequest,
   CampaignCreateData,
   StrategiesCatalogData,
+  VideoImportRequest,
+  VideoImportStartData,
+  VideoImportStatusData,
   SoundlinkSummary,
   SoundlinkDetail,
   SoundlinkListData,
@@ -369,6 +384,8 @@ import type {
   BreakdownListParams,
   BreakdownExportParams,
   EngagementRow,
+  EngagementListData,
+  EngagementListParams,
   EngagementExportParams,
   ExportCollection,
   JsonlStream,
@@ -382,9 +399,10 @@ import type {
 | **Envelope**   | `ApiResponse<T>`, `ApiError`, `ApiMeta`, `PublicApiErrorCode`                                    |
 | **Campaigns**  | `CampaignSummary`, `CampaignDetail`, `CampaignActivityItem`, `CampaignGeneration`, `CreateCampaignRequest`, `CampaignStatus` |
 | **Soundlinks** | `SoundlinkSummary`, `SoundlinkDetail`, `SoundlinkListData`, `SoundlinkMetricsOverview`, `SoundlinkBreakdownRow`, `SoundlinkEngagementRow` |
+| **Videos**     | `VideoImportRequest`, `VideoImportItem`, `VideoImportStartData`, `VideoImportStatusData`, `VideoImportStatus`, `VideoImportCounts`, `VideoImportStatusError`, `VideoImportErrorCode` |
 | **Strategies** | `StrategiesCatalogData`, `StrategyCatalogItem`, `StrategyType`                                  |
-| **Campaign metrics** | `MetricsOverview`, `CreativeMetrics`, `CreativeMetricsBatch`, `CreativeDeliveryState`, `CreativeDailyRow`, `BreakdownRow`, `BreakdownListData`, `EngagementRow` |
-| **Params**     | `DateRangeParams`, `SoundlinkListParams`, `SoundlinkBreakdownListParams`, `SoundlinkEngagementListParams`, `BreakdownListParams`, `BreakdownExportParams`, `EngagementExportParams`, `IdempotencyOptions` |
+| **Campaign metrics** | `MetricsOverview`, `CreativeMetrics`, `CreativeMetricsBatch`, `CreativeDeliveryState`, `CreativeDailyRow`, `BreakdownRow`, `BreakdownListData`, `EngagementRow`, `EngagementListData` |
+| **Params**     | `DateRangeParams`, `SoundlinkListParams`, `SoundlinkBreakdownListParams`, `SoundlinkEngagementListParams`, `BreakdownListParams`, `BreakdownExportParams`, `EngagementListParams`, `EngagementExportParams`, `IdempotencyOptions` |
 | **Exports**    | `JsonlStream<T>`, `ExportCollection<T>`                                                          |
 | **Client**     | `Soundlink`, `SoundlinkClientOptions`                                                            |
 
