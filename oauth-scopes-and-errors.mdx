@@ -276,6 +276,8 @@ Wallet-funded campaigns only. Same endpoints and rules as the API key scope of t
 | `GET /v1/campaigns/{campaignId}/metrics/engagement/export` | JSONL bulk for engagement. |
 | `GET /v1/campaigns/{campaignId}/metrics/retention` | Daily cohort retention (`soundlink_cohort_retention_daily` v1.1). `groupBy=country` splits by acquisition country; includes `streams_on_day_N`. |
 | `GET /v1/campaigns/{campaignId}/metrics/retention-weekly` | Weekly cohort retention. One item per cohort week. `groupBy=country` splits by acquisition country. |
+| `GET /v1/campaigns/{campaignId}/listening-insights/{insight}` | See the API reference. |
+| `GET /v1/campaigns/{campaignId}/metrics/creative-daily` | See the API reference. |
 
 ### `soundlinks:read`
 
@@ -294,6 +296,7 @@ Self-serve soundlinks (no Soundlink-funded campaign). Same routes as the API key
 | `GET /v1/soundlinks/{soundlinkId}/metrics/engagement/export` | JSONL bulk for engagement. |
 | `GET /v1/soundlinks/{soundlinkId}/metrics/retention` | Daily cohort retention (`soundlink_cohort_retention_daily` v1.1). `groupBy=country` splits by acquisition country; includes `streams_on_day_N`. |
 | `GET /v1/soundlinks/{soundlinkId}/metrics/retention-weekly` | Weekly cohort retention. One item per cohort week. `groupBy=country` splits by acquisition country. |
+| `GET /v1/soundlinks/{soundlinkId}/listening-insights/{insight}` | See the API reference. |
 
 ### `soundlinks:write`
 
@@ -303,6 +306,7 @@ Same endpoints and rules as the API key scope of the same name — see [Creating
 | --- | --- |
 | `POST /v1/soundlinks` | Create a soundlink. Requires an `Idempotency-Key` header. Does not create a wallet campaign. |
 | `DELETE /v1/soundlinks/{soundlinkId}` | Archive. No `Idempotency-Key`. |
+| `POST /v1/soundlinks/{soundlinkId}/test-events` | See the API reference. |
 
 ### `videos:write`
 

@@ -37,6 +37,10 @@ Using the TypeScript SDK? API errors arrive as `{ data: null, error }` on every 
 | 400  | `page_size_exceeded`      | `pageSize` above endpoint max               |
 | 429  | `rate_limit_exceeded`     | Rate limit exceeded (honor `Retry-After`)   |
 | 500  | `internal_error`          | Unexpected failure — retry with backoff     |
+| 403 | `access_denied` | Authenticated, but this credential cannot use the route |
+| 422 | `invalid_duration_or_budget` | dailyBudget or durationDays is not greater than 0 |
+| 404 | `not_in_listening_graph` | Owned campaign or soundlink has no listening-graph row |
+| 403 | `premium_plan_required` | Organization plan does not include this route |
 
 ## Write endpoint codes
 
