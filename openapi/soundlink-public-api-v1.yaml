@@ -4616,6 +4616,9 @@ components:
       properties:
         customTierIds:
           type: array
+          description: |
+            IDs of saved custom tiers to reuse. At least one must have a budget
+            above 0%.
           items:
             type: integer
         customTiers:
